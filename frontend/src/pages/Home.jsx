@@ -7,7 +7,7 @@ function Home() {
   return (
     <div className="bg-white text-black dark:bg-gray-900 dark:text-white">
       <Nav />
-      <About />
+      <About showNav={false} />
     </div>
   );
 }
