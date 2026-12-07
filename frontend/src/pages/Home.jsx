@@ -57,7 +57,7 @@ function Nav() {
               </div>
             </div>
 
-            <div className="bg-black bg-opacity-40 backdrop-blur-sm border border-white/20 rounded-2xl p-6 text-white w-full max-w-md">
+            <div className="bg-black bg-opacity-40 backdrop-blur-sm border border-white/60 rounded-2xl p-6 text-white w-full max-w-md">
               <h2 className="text-xl font-bold mb-2">Quick Access by Year</h2>
               <p className="text-sm text-gray-200 mb-5">
                 Jump straight to books, handouts, and study materials organized by academic year.

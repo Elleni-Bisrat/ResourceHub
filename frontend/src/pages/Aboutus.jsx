@@ -3,7 +3,7 @@ import Footer from "../component/Footer";
 function About() {
   return (
    
-    <div className="min-h-screen bg-white dark:bg-gray-900 text-black dark:text-gray-300 transition-colors duration-300 ">
+    <div className="min-h-screen bg-green-100 dark:bg-gray-900 text-black dark:text-gray-300 transition-colors duration-300 ">
   
       <div className="bg-[rgb(30,30,32)] dark:bg-gray-900 text-white dark:text-gray-200 transition-colors duration-300 mb-10">
         <div className="flex justify-center">
