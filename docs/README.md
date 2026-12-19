@@ -5,6 +5,7 @@
 ## Repository Overview
 
 - `frontend/` — React + Tailwind CSS client application (Create React App)
+- `frontend/` — React + Tailwind CSS client application (Create React App, source in `frontend/src/`)
 - `backend/` — PHP backend endpoints (`books.php`, `handouts.php`, `pdf_files.php`, `download.php`, `login.php`, `signup.php`) and `Bookscollection/`
 - `docs/` — Project documentation and setup guides
 - `src/` — Source code index referencing active frontend and backend modules

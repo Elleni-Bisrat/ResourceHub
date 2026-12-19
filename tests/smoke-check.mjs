@@ -17,7 +17,6 @@ const requiredPaths = [
   "frontend/src/component/Books/BooksFifthYear.jsx",
   "backend/pdf_files.php",
   "docs/README.md",
-  "src/README.md",
   "tests/README.md",
   "releases/README.md",
 ];

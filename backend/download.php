@@ -3,7 +3,9 @@
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: GET, OPTIONS");
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
+
+require_once __DIR__ . '/pdf_paths.php';
 
 // Handle OPTIONS request
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -11,50 +13,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 // Database configuration
-$host = 'localhost';
-$dbname = 'resources';
-$username = 'root';
-$password = '';
+$db = require __DIR__ . '/db_config.php';
+$host = $db['host'];
+$dbname = $db['dbname'];
+$username = $db['username'];
+$password = $db['password'];
 
 // Check for required parameter
-if (!isset($_GET['file_name'])) {
-    http_response_code(400);
-    echo json_encode(["error" => "File name parameter is required"]);
-    exit;
-}
+$file_name = rh_validate_pdf_name($_GET['file_name'] ?? '');
 
-$file_name = urldecode($_GET['file_name']);
+if ($file_name === false) {
+    rh_json_error(400, 'Valid file name is required');
+}
 
 try {
     $conn = new PDO("mysql:host=$host;dbname=$dbname", $username, $password);
     
     // Get file info
-    $stmt = $conn->prepare("SELECT file_path, file_name FROM books_table WHERE file_name = ?");
+    $stmt = $conn->prepare("SELECT file_path, file_name FROM books_table WHERE file_name = ? LIMIT 1");
     $stmt->execute([$file_name]);
     $file = $stmt->fetch(PDO::FETCH_ASSOC);
     
-    if (!$file || !file_exists($file['file_path'])) {
-        http_response_code(404);
-        echo json_encode(["error" => "File not found"]);
-        exit;
+    if (!$file) {
+        rh_json_error(404, 'File not found');
     }
 
-    // Set download headers
-    header('Content-Description: File Transfer');
-    header('Content-Type: application/pdf');
-    header('Content-Disposition: attachment; filename="' . basename($file['file_name']) . '"');
-    header('Content-Length: ' . filesize($file['file_path']));
-    header('Expires: 0');
-    header('Cache-Control: must-revalidate');
-    header('Pragma: public');
-    
-    // Output the file
-    readfile($file['file_path']);
-    exit;
+    $resolvedPath = rh_resolve_pdf_path($file['file_path'], $file['file_name'], 'books');
+
+    if ($resolvedPath === false) {
+        rh_json_error(404, 'File not found');
+    }
+
+    rh_send_pdf($resolvedPath, $file['file_name']);
     
 } catch(PDOException $e) {
-    http_response_code(500);
-    echo json_encode(["error" => "Database error: " . $e->getMessage()]);
-    exit;
+    rh_json_error(500, 'Database error');
 }
 ?>

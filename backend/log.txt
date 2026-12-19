@@ -1,1 +1,5 @@
-{"user":"elias","email":"e@kdfds","password":"sdfd"}
+{
+    "email":  "testuser@example.com",
+    "user":  "TestUser",
+    "password":  "TestPassword123!"
+}

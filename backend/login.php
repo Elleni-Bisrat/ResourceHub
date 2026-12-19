@@ -4,7 +4,8 @@ header("Access-Control-Allow-Methods: POST");
 header("Access-Control-Allow-Headers: Content-Type");
 header("Content-Type: application/json");
 
-$conn = new mysqli("localhost", "root", "", "resources");
+$db = require __DIR__ . '/db_config.php';
+$conn = new mysqli($db['host'], $db['username'], $db['password'], $db['dbname']);
 
 if ($conn->connect_error) {
     echo json_encode(["result" => "Database connection failed"]);
