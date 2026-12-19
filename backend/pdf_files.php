@@ -5,7 +5,9 @@ header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
 header("Content-Type: application/json");
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
+
+require_once __DIR__ . '/pdf_paths.php';
 
 // Handle OPTIONS request
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -13,10 +15,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 // Database configuration
-$host = 'localhost';
-$dbname = 'resources';
-$username = 'root';
-$password = '';
+$db = require __DIR__ . '/db_config.php';
+$host = $db['host'];
+$dbname = $db['dbname'];
+$username = $db['username'];
+$password = $db['password'];
 
 // Create connection
 try {
@@ -67,7 +70,9 @@ try {
         echo json_encode([
             "success" => true,
             "file_info" => $file,
-            "download_url" => "http://localhost/loginphp/download.php?file_name=" . urlencode($file['file_name'])
+            "download_url" => rh_endpoint_url('download.php', [
+                'file_name' => $file['file_name']
+            ])
         ]);
     } else {
         http_response_code(404);
@@ -78,7 +83,6 @@ try {
         ]);
     }
 } catch(PDOException $e) {
-    http_response_code(500);
-    echo json_encode(["error" => "Database error: " . $e->getMessage()]);
+    rh_json_error(500, 'Database error');
 }
 ?>

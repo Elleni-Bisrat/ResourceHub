@@ -17,7 +17,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
 }
 
 // Connect to database
-$conn = new mysqli("localhost", "root", "", "resources");
+$db = require __DIR__ . '/db_config.php';
+$conn = new mysqli($db['host'], $db['username'], $db['password'], $db['dbname']);
 
 if ($conn->connect_error) {
     http_response_code(500);

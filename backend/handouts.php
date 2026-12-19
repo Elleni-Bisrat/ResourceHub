@@ -1,5 +1,6 @@
 <?php
-$conn = new mysqli("localhost", "root", "", "resources");
+$db = require __DIR__ . '/db_config.php';
+$conn = new mysqli($db['host'], $db['username'], $db['password'], $db['dbname']);
 
 if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
