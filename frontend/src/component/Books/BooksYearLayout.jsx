@@ -1,3 +1,4 @@
+import { API_ENDPOINTS } from "../../config/api";
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Download } from "lucide-react";
@@ -117,7 +118,7 @@ const CourseCard = ({ course }) => {
       };
 
       const response = await fetch(
-        "http://localhost/GROUP4_IPII_PROJECT/backend/pdf_files.php",
+        API_ENDPOINTS.books,
         {
           method: "POST",
           headers: {

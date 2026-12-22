@@ -1,3 +1,4 @@
+import { API_ENDPOINTS } from "../../config/api";
 import React, { useState } from "react";
 import Navigate from "../Nav";
 import Footer from "../Footer";
@@ -76,7 +77,7 @@ const HandoutsSecondYear = () => {
       const chapterNum = chapterMatch ? chapterMatch[1] : null;
 
       const response = await fetch(
-        "http://localhost/GROUP4_IPII_PROJECT/backend/download_handouts.php",
+        API_ENDPOINTS.handouts,
         {
           method: "POST",
           headers: {

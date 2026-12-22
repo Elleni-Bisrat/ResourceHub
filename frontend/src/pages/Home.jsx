@@ -1,9 +1,15 @@
-import React from "react";
+import React, { useEffect } from "react";
 import About from "./Aboutus";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Navigate from "../component/Nav";
+import { useAuth } from "../component/AuthContext";
 
 function Home() {
+  const { clearPendingPath } = useAuth();
+  useEffect(() => {
+    clearPendingPath();
+  }, [clearPendingPath]);
+
   return (
     <div className="bg-white text-black dark:bg-gray-900 dark:text-white">
       <Nav />
@@ -20,12 +26,21 @@ const quickYearLinks = [
 ];
 
 function Nav() {
+  const { isAuthenticated, setPendingPath } = useAuth();
+  const navigate = useNavigate();
+
+  const handleYearSelect = (event, path) => {
+    if (isAuthenticated) return;
+    event.preventDefault();
+    setPendingPath(path);
+    navigate("/login", { state: { from: path } });
+  };
+
   return (
     <div
       className="bg-cover bg-center min-h-screen relative flex flex-col"
       style={{ backgroundImage: "url('/images/book.png')" }}
     >
-      {/* Dark overlay to ensure text readability in dark mode */}
       <div className="absolute inset-0 bg-black bg-opacity-50 dark:bg-opacity-60 z-0"></div>
 
       <div className="relative z-10 flex flex-col flex-1">
@@ -67,12 +82,18 @@ function Nav() {
                   <Link
                     key={item.path}
                     to={item.path}
+                    onClick={(event) => handleYearSelect(event, item.path)}
                     className="px-4 py-3 rounded-xl bg-white/10 hover:bg-green-400 text-white font-medium text-sm text-center transition-colors border border-white/15"
                   >
                     {item.label}
                   </Link>
                 ))}
               </div>
+              {!isAuthenticated && (
+                <p className="text-xs text-gray-200 mt-4">
+                  Create an account or log in to access the year pages and the full ResourceHub features.
+                </p>
+              )}
             </div>
           </div>
         </div>

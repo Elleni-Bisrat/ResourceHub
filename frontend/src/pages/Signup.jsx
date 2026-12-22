@@ -1,7 +1,9 @@
-import React, { useState } from "react";
+import { API_ENDPOINTS } from "../config/api";
+import React, { useEffect, useState } from "react";
 import Navigate from "../component/Nav";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Footer from "../component/Footer";
+import { useAuth } from "../component/AuthContext";
 
 function Signup() {
   const [user, setUser] = useState("");
@@ -11,6 +13,15 @@ function Signup() {
   const [error, setError] = useState("");
   const [msg, setMsg] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const { signIn, pendingPath, setPendingPath, clearPendingPath } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.state?.from) {
+      setPendingPath(location.state.from);
+    }
+  }, [location.state, setPendingPath]);
 
   const handleInput = (e, type) => {
     setError("");
@@ -66,9 +77,10 @@ function Signup() {
     setMsg("");
 
     try {
-      const response = await fetch("http://localhost/loginphp/signup.php", {
+      const response = await fetch(API_ENDPOINTS.signup, {
         method: "POST",
-        headers: { 
+        credentials: "include",
+        headers: {
           "Content-Type": "application/json",
           "Accept": "application/json"
         },
@@ -82,15 +94,19 @@ function Signup() {
 
       const data = await response.json();
 
-      if (!response.ok) {
+      if (!response.ok || data.result !== "Signup successful") {
         throw new Error(data.result || "Registration failed");
       }
 
+      const target = location.state?.from || pendingPath || "/";
+      signIn({ user, email });
+      clearPendingPath();
       setMsg(data.result || "Signup successful!");
       setUser("");
       setEmail("");
       setPass1("");
       setPass2("");
+      navigate(target, { replace: true });
     } catch (err) {
       setError(err.message || "An error occurred. Please try again.");
       console.error("Signup error:", err);
@@ -99,9 +115,18 @@ function Signup() {
     }
   };
 
+  const targetLabel = pendingPath
+    ? pendingPath.replace(/^\/(Books|Handouts)/, "").replace(/Year$/, " Year")
+    : "";
+
   return (
     <div className="bg-cover bg-center h-screen text-white" style={{ backgroundImage: "url('/images/book.png')" }}>
       <Navigate />
+      {pendingPath && (
+        <div className="mx-auto mt-4 max-w-2xl px-4 text-center text-sm text-gray-100 bg-black bg-opacity-50 border border-green-400/40 rounded-xl py-3">
+          Please create an account or log in to access {targetLabel} and the full ResourceHub features.
+        </div>
+      )}
       <div className="flex m-16 ml-28">
         <div className="flex justify-center item-center rounded shadow-4xl p-8 mt-10 bg-[rgb(35,40,32)]">
           <form onSubmit={handleSubmit}>
@@ -113,32 +138,36 @@ function Signup() {
               )}
             </p>
 
-            <label>Username</label><br />
+            <label htmlFor="signup-username">Username</label><br />
             <input
+              id="signup-username"
               type="text"
               value={user}
               onChange={(e) => handleInput(e, "user")}
               className="focus:outline-none rounded text-black indent-2"
             />
             <br />
-            <label>Email</label><br />
+            <label htmlFor="signup-email">Email</label><br />
             <input
+              id="signup-email"
               type="email"
               value={email}
               onChange={(e) => handleInput(e, "email")}
               className="focus:outline-none rounded text-black indent-2"
             />
             <br />
-            <label>Password</label><br />
+            <label htmlFor="signup-password">Password</label><br />
             <input
+              id="signup-password"
               type="password"
               value={pass1}
               onChange={(e) => handleInput(e, "pass1")}
               className="focus:outline-none rounded text-black indent-2"
             />
             <br />
-            <label>Confirm Password</label><br />
+            <label htmlFor="signup-confirm-password">Confirm Password</label><br />
             <input
+              id="signup-confirm-password"
               type="password"
               value={pass2}
               onChange={(e) => handleInput(e, "pass2")}
@@ -153,7 +182,7 @@ function Signup() {
               {isLoading ? "Processing..." : "Signup"}
             </button>
             <p className="mt-4 text-sm">Have an account
-              <Link to="/login" className="text-blue-400"> login</Link>
+              <Link to="/login" state={location.state} className="text-blue-400"> login</Link>
             </p>
           </form>
         </div>
