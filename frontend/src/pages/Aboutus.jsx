@@ -113,7 +113,7 @@ function About({ showNav = true }) {
             <p className="mt-2 text-gray-600 dark:text-gray-400">Start with the course materials organized for your year.</p>
           </div>
           <Link to="/courses" className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-green-500 px-6 py-3 font-bold text-white transition hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900">
-            Explore courses <ArrowRight size={18} aria-hidden="true" />
+            Browse course materials <ArrowRight size={18} aria-hidden="true" />
           </Link>
         </div>
       </section>
