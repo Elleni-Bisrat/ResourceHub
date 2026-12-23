@@ -38,7 +38,7 @@ if ($conn->connect_error) {
 }
 
 $userId = (int) $_SESSION['user_id'];
-$stmt = $conn->prepare("SELECT id, username, email FROM login WHERE id = ?");
+$stmt = $conn->prepare("SELECT id, username, email, role FROM login WHERE id = ?");
 $stmt->bind_param("i", $userId);
 $stmt->execute();
 $res = $stmt->get_result();
@@ -65,6 +65,7 @@ echo json_encode([
         "id" => (int) $row["id"],
         "username" => $row["username"],
         "email" => $row["email"],
+        "role" => $row["role"],
     ],
 ]);
 

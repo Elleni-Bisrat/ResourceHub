@@ -94,6 +94,9 @@ $stmt = $conn->prepare("INSERT INTO login (username, email, password) VALUES (?,
 $stmt->bind_param("sss", $user, $email, $hashed_password);
 
 if ($stmt->execute()) {
+    session_regenerate_id(true);
+    $_SESSION['user_id'] = (int) $conn->insert_id;
+    $_SESSION['role'] = 'student';
     http_response_code(201);
     echo json_encode(["result" => "Signup successful"]);
 } else {

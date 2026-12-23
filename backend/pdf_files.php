@@ -1,88 +1,162 @@
 <?php
-// Enable CORS and error reporting
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: POST, OPTIONS");
+session_start();
+
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+$allowed_origins = ['http://localhost:3000', 'http://127.0.0.1:3000'];
+if (in_array($origin, $allowed_origins, true)) {
+    header("Access-Control-Allow-Origin: $origin");
+    header("Access-Control-Allow-Credentials: true");
+}
+header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
-header("Content-Type: application/json");
+header("Content-Type: application/json; charset=UTF-8");
 error_reporting(E_ALL);
 ini_set('display_errors', 0);
 
 require_once __DIR__ . '/pdf_paths.php';
 
-// Handle OPTIONS request
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    exit(0);
+    http_response_code(200);
+    exit();
 }
 
-// Database configuration
+if (!isset($_SESSION['user_id'])) {
+    rh_json_error(401, 'Not authenticated');
+}
+
 $db = require __DIR__ . '/db_config.php';
-$host = $db['host'];
-$dbname = $db['dbname'];
-$username = $db['username'];
-$password = $db['password'];
-
-// Create connection
 try {
-    $conn = new PDO("mysql:host=$host;dbname=$dbname", $username, $password);
-    $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch(PDOException $e) {
-    http_response_code(500);
-    echo json_encode(["error" => "Database connection failed"]);
-    exit;
+    $conn = new PDO(
+        "mysql:host={$db['host']};dbname={$db['dbname']};charset=utf8mb4",
+        $db['username'],
+        $db['password'],
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+    );
+} catch (PDOException $e) {
+    rh_json_error(500, 'Database connection failed');
 }
 
-// Get the input data
+function rh_like_term($text, $spacesAsWildcards = false) {
+    $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], (string)$text);
+    if ($spacesAsWildcards) {
+        $escaped = str_replace(' ', '%', $escaped);
+    }
+    return '%' . $escaped . '%';
+}
+
+function rh_book_download_path(array $row) {
+    return 'download.php?file_name=' . rawurlencode($row['file_name'])
+        . '&year=' . rawurlencode((string)$row['year']);
+}
+
+function rh_book_payload(array $row) {
+    return [
+        'id' => (int)$row['id'],
+        'file_name' => $row['file_name'],
+        'year' => $row['year'],
+        'course_name' => $row['course_name'],
+        'file_size' => (float)$row['file_size'],
+        'available' => rh_resolve_pdf_path($row['file_path'], $row['file_name'], 'books') !== false,
+        'download_url' => rh_book_download_path($row),
+    ];
+}
+
+$method = $_SERVER['REQUEST_METHOD'];
+
+if ($method === 'GET') {
+    $year = isset($_GET['year']) ? trim((string)$_GET['year']) : '';
+    $q = isset($_GET['q']) ? trim((string)$_GET['q']) : '';
+
+    if ($year !== '' && !ctype_digit($year)) {
+        rh_json_error(400, 'Invalid year');
+    }
+
+    $sql = 'SELECT id, file_name, file_path, year, course_name, file_size FROM books_table WHERE 1=1';
+    $params = [];
+
+    if ($year !== '') {
+        $sql .= ' AND year = ?';
+        $params[] = $year;
+    }
+
+    if ($q !== '') {
+        $like = rh_like_term($q);
+        $sql .= " AND (file_name LIKE ? ESCAPE '\\\\' OR course_name LIKE ? ESCAPE '\\\\')";
+        $params[] = $like;
+        $params[] = $like;
+    }
+
+    $sql .= ' ORDER BY course_name ASC, file_name ASC';
+
+    try {
+        $stmt = $conn->prepare($sql);
+        $stmt->execute($params);
+        $books = [];
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $books[] = rh_book_payload($row);
+        }
+        echo json_encode(['books' => $books]);
+    } catch (PDOException $e) {
+        rh_json_error(500, 'Database error');
+    }
+    exit();
+}
+
+if ($method !== 'POST') {
+    rh_json_error(405, 'Method not allowed');
+}
+
 $input = file_get_contents('php://input');
-
-// Check if input is empty
 if (empty($input)) {
-    http_response_code(400);
-    echo json_encode(["error" => "Request body cannot be empty"]);
-    exit;
+    rh_json_error(400, 'Request body cannot be empty');
 }
 
-// Decode JSON
 $data = json_decode($input, true);
-
 if (json_last_error() !== JSON_ERROR_NONE) {
-    http_response_code(400);
-    echo json_encode(["error" => "Invalid JSON data"]);
-    exit;
+    rh_json_error(400, 'Invalid JSON data');
 }
 
-// Validate course name
-if (!isset($data['course_name']) || empty(trim($data['course_name']))) {
-    http_response_code(400);
-    echo json_encode(["error" => "Course name is required"]);
-    exit;
+if (!isset($data['course_name']) || trim((string)$data['course_name']) === '') {
+    rh_json_error(400, 'Course name is required');
 }
 
-$course_name = trim($data['course_name']);
+$courseName = trim((string)$data['course_name']);
+$year = isset($data['year']) ? trim((string)$data['year']) : '';
+
+if ($year !== '' && !ctype_digit($year)) {
+    rh_json_error(400, 'Invalid year');
+}
 
 try {
-    // Search for the course
-    $stmt = $conn->prepare("SELECT file_name, file_path FROM books_table WHERE course_name LIKE ? LIMIT 1");
-    $search_term = '%' . str_replace(' ', '%', $course_name) . '%';
-    $stmt->execute([$search_term]);
-    $file = $stmt->fetch(PDO::FETCH_ASSOC);
-    
-    if ($file) {
+    $sql = "SELECT id, file_name, file_path, year, course_name, file_size
+            FROM books_table
+            WHERE course_name LIKE ? ESCAPE '\\\\'";
+    $params = [rh_like_term($courseName, true)];
+
+    if ($year !== '') {
+        $sql .= ' AND year = ?';
+        $params[] = $year;
+    }
+
+    $sql .= ' ORDER BY id LIMIT 1';
+    $stmt = $conn->prepare($sql);
+    $stmt->execute($params);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($row) {
         echo json_encode([
-            "success" => true,
-            "file_info" => $file,
-            "download_url" => rh_endpoint_url('download.php', [
-                'file_name' => $file['file_name']
-            ])
+            'success' => true,
+            'book' => rh_book_payload($row),
+            'download_url' => rh_book_download_path($row),
         ]);
     } else {
+        $courses = $conn->query('SELECT DISTINCT course_name FROM books_table ORDER BY course_name')->fetchAll(PDO::FETCH_COLUMN);
         http_response_code(404);
-        $courses = $conn->query("SELECT DISTINCT course_name FROM books_table")->fetchAll(PDO::FETCH_COLUMN);
         echo json_encode([
-            "error" => "No resources found for: " . $course_name,
-            "available_courses" => $courses
+            'error' => 'No resources found for: ' . $courseName,
+            'available_courses' => $courses,
         ]);
     }
-} catch(PDOException $e) {
+} catch (PDOException $e) {
     rh_json_error(500, 'Database error');
 }
-?>

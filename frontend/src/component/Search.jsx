@@ -2,11 +2,28 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { IoSearch } from "react-icons/io5";
 
-const Search = () => {
-  const [query, setQuery] = useState("");
+const Search = ({
+  onSearch,
+  onChange,
+  value,
+  placeholder = "Search resources...",
+  className = "",
+}) => {
+  const [internalQuery, setInternalQuery] = useState("");
   const navigate = useNavigate();
+  const query = value !== undefined ? value : internalQuery;
+
+  const setQuery = (next) => {
+    if (value === undefined) setInternalQuery(next);
+    if (onChange) onChange(next);
+    if (onSearch) onSearch(next);
+  };
 
   const handleSearch = (e) => {
+    if (onSearch) {
+      onSearch(query);
+      return;
+    }
     if (e.key === "Enter" && query.trim()) {
       navigate("/courses");
       setQuery("");
@@ -14,12 +31,12 @@ const Search = () => {
   };
 
   return (
-    <div className="relative w-full">
+    <div className={`relative w-full ${className}`}>
       <IoSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-green-500 text-base" />
       <input
         type="text"
-        placeholder="Search resources..."
-        aria-label="Search resources"
+        placeholder={placeholder}
+        aria-label={placeholder}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onKeyDown={handleSearch}

@@ -26,8 +26,6 @@ if ($conn->connect_error) {
 
 $eData = file_get_contents("php://input");
 
-file_put_contents("log.txt", $eData);
-
 $dData = json_decode($eData, true);
 
 if (!is_array($dData) || !isset($dData['user'], $dData['email'], $dData['password'])) {
@@ -61,6 +59,7 @@ if ($user !== "" && $email !== "" && $password !== "") {
             } else {
                 session_regenerate_id(true);
                 $_SESSION['user_id'] = (int) $row['id'];
+                $_SESSION['role'] = $row['role'] ?? 'student';
                 $result = "Logged in successfully! Redirecting...";
             }
         }
@@ -71,6 +70,6 @@ if ($user !== "" && $email !== "" && $password !== "") {
     $result = "All fields are required!";
 }
 
-echo json_encode(["result" => $result]);
+echo json_encode(["result" => $result, "role" => $_SESSION['role'] ?? null]);
 $conn->close();
 ?>

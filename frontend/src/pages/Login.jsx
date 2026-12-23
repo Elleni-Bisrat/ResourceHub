@@ -85,7 +85,7 @@ function Login() {
       }
 
       const target = location.state?.from || pendingPath || "/";
-      signIn({ user, email });
+      signIn({ user, email, role: json.role || "student" });
       clearPendingPath();
       setMsg(json.result);
       setError("");

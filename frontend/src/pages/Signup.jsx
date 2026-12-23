@@ -99,7 +99,7 @@ function Signup() {
       }
 
       const target = location.state?.from || pendingPath || "/";
-      signIn({ user, email });
+      signIn({ user, email, role: "student" });
       clearPendingPath();
       setMsg(data.result || "Signup successful!");
       setUser("");

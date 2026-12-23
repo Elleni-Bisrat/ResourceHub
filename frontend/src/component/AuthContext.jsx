@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { API_ENDPOINTS } from "../config/api";
 
 const AUTH_STORAGE_KEY = "resourcehub_auth";
@@ -52,11 +52,51 @@ export const AuthProvider = ({ children }) => {
 
   const clearPendingPath = useCallback(() => setPendingPath(null), [setPendingPath]);
 
+  const verifiedKeyRef = useRef(null);
+
+  useEffect(() => {
+    if (!user) {
+      verifiedKeyRef.current = null;
+      return;
+    }
+    const key = `${user.user}::${user.email}`;
+    if (verifiedKeyRef.current === key) return;
+    let active = true;
+    fetch(API_ENDPOINTS.profile, {
+      method: "GET",
+      credentials: "include",
+      headers: { Accept: "application/json" },
+    })
+      .then(async (response) => {
+        if (response.status === 401) {
+          if (active) {
+            verifiedKeyRef.current = null;
+            await logout();
+          }
+          return;
+        }
+        if (!response.ok) return;
+        return response.json();
+      })
+      .then((data) => {
+        if (!active || !data?.user) return;
+        const verified = { user: data.user.username, email: data.user.email, role: data.user.role };
+        verifiedKeyRef.current = key;
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(verified));
+        setUser(verified);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user, logout]);
+
   return (
     <AuthContext.Provider
       value={{
         user,
         isAuthenticated: Boolean(user),
+        isAdmin: user?.role === "admin",
         signIn,
         logout,
         pendingPath,

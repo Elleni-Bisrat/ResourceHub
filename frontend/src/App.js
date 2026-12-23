@@ -4,6 +4,9 @@ import Signup from "./pages/Signup";
 import About from "./pages/Aboutus";
 import Courses from "./pages/Courses";
 import Profile from "./pages/Profile";
+import AdminDashboard from "./pages/AdminDashboard";
+import Notifications from "./pages/Notifications";
+import AdminRoute from "./component/Admin/AdminRoute";
 import { ThemeProvider } from "./component/ThemeContext";
 import { AuthProvider, useAuth } from "./component/AuthContext";
 
@@ -45,6 +48,14 @@ function App() {
               <Route
                 path="/profile"
                 element={<ProtectedRoute><Profile /></ProtectedRoute>}
+              />
+              <Route
+                path="/notifications"
+                element={<ProtectedRoute><Notifications /></ProtectedRoute>}
+              />
+              <Route
+                path="/admin"
+                element={<AdminRoute><AdminDashboard /></AdminRoute>}
               />
 
               <Route
