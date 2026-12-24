@@ -63,11 +63,11 @@ function Nav() {
               </div>
             </div>
 
-            <div className="w-full max-w-md justify-self-end rounded-3xl border border-white/20 bg-slate-950/55 p-6 text-white shadow-2xl backdrop-blur-md sm:p-8">
+            <div aria-labelledby="quick-access-heading" className="w-full max-w-md justify-self-end rounded-3xl border border-white/20 bg-slate-950/55 p-6 text-white shadow-2xl backdrop-blur-md sm:p-8">
               <div className="mb-6 flex items-start justify-between gap-4">
                 <div>
                   <p className="text-sm font-semibold uppercase tracking-[0.18em] text-green-300">Quick access</p>
-                  <h2 className="mt-2 text-2xl font-bold">Choose your year</h2>
+                  <h2 id="quick-access-heading" className="mt-2 text-2xl font-bold">Choose your year</h2>
                 </div>
                 <div className="rounded-2xl bg-green-400/15 p-3 text-green-300" aria-hidden="true">
                   <BookOpen size={24} />
