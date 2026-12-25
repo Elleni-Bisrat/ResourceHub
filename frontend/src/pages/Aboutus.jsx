@@ -1,5 +1,6 @@
 import React from "react";
-import { BookOpen, FileText, ClipboardList, Search } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, ClipboardList, FileText, Search } from "lucide-react";
+import { Link } from "react-router-dom";
 import Navigate from "../component/Nav";
 import Footer from "../component/Footer";
 
@@ -28,76 +29,73 @@ const features = [
 
 function About({ showNav = true }) {
   return (
-    <div className="min-h-screen bg-white dark:bg-gray-900 text-black dark:text-gray-300 transition-colors duration-300">
+    <div className="min-h-screen bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-300 transition-colors duration-300">
       {showNav && <Navigate />}
-      <section className="bg-[rgb(30,30,32)] dark:bg-gray-900 text-white dark:text-gray-200 transition-colors duration-300 py-16 px-6">
-        <div className="container mx-auto max-w-6xl">
-          <div className="text-center">
-            <h1 className="text-3xl md:text-4xl font-bold">About Us</h1>
-            <div className="w-20 h-1 bg-green-400 mx-auto mt-3 rounded-full"></div>
+      <section className="relative overflow-hidden bg-slate-900 px-6 py-20 text-white dark:bg-slate-900 sm:py-24">
+        <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-green-400/10 blur-3xl" aria-hidden="true" />
+        <div className="container relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+          <div>
+            <p className="mb-4 text-sm font-bold uppercase tracking-[0.2em] text-green-300">About SE-Resource</p>
+            <h1 className="max-w-xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+              A clearer path to better study sessions.
+            </h1>
+            <div className="mt-6 h-1 w-16 rounded-full bg-green-400" />
           </div>
 
-          <p className="max-w-3xl mx-auto mt-6 text-center text-gray-200 leading-relaxed">
-            Welcome to University Handout and Resource Management, a comprehensive
-            platform designed to simplify access to essential study materials for
-            software engineering students. Our goal is to empower students with
-            the tools they need to succeed by providing a centralized repository
-            of resources such as lecture handouts, textbooks, tutorials, coding
-            exercises, and project guides. The platform is designed to cater to
-            diverse academic needs, offering features like organized content
-            categories, a powerful search functionality, and user-friendly
-            navigation. Additionally, we promote collaboration through interactive
-            discussion forums where students can share insights, ask questions,
-            and connect with peers.
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-12 max-w-4xl mx-auto">
-            <img
-              src="/images/girl.png"
-              alt="Student studying with course materials"
-              className="w-full h-52 object-cover rounded-xl shadow-lg border border-white/10"
-            />
-            <img
-              src="/images/imagee.png"
-              alt="Software engineering books and notes"
-              className="w-full h-52 object-cover rounded-xl shadow-lg border border-white/10"
-            />
-            <img
-              src="/images/image.png"
-              alt="University learning resources"
-              className="w-full h-52 object-cover rounded-xl shadow-lg border border-white/10"
-            />
+          <div className="max-w-2xl lg:justify-self-end">
+            <p className="text-base leading-8 text-gray-300 sm:text-lg">
+              SE-Resource brings the materials software engineering students need into one dependable place. Browse organized handouts, books, assignments, and referral links without losing time searching across different sources.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-gray-200">
+              <span className="flex items-center gap-2"><CheckCircle2 size={17} className="text-green-300" aria-hidden="true" />Organized by year</span>
+              <span className="flex items-center gap-2"><CheckCircle2 size={17} className="text-green-300" aria-hidden="true" />Easy to navigate</span>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="container mx-auto max-w-6xl px-6 py-16">
-        <div className="text-center mb-12">
-          <p className="text-black dark:text-white text-2xl md:text-3xl font-bold">
-            WELCOME TO OUR WEBSITE
-          </p>
-          <p className="text-gray-600 dark:text-gray-400 mt-2">
-            Everything you need for your software engineering studies in one place.
-          </p>
+      <section className="container mx-auto grid max-w-7xl gap-5 px-6 py-12 sm:grid-cols-3 sm:py-16">
+            <img
+              src="/images/girl.png"
+              alt="Student studying with course materials"
+              className="h-56 w-full rounded-2xl border border-gray-200 object-cover shadow-sm dark:border-gray-800 sm:h-64"
+            />
+            <img
+              src="/images/imagee.png"
+              alt="Software engineering books and notes"
+              className="h-56 w-full rounded-2xl border border-gray-200 object-cover shadow-sm dark:border-gray-800 sm:h-64"
+            />
+            <img
+              src="/images/image.png"
+              alt="University learning resources"
+              className="h-56 w-full rounded-2xl border border-gray-200 object-cover shadow-sm dark:border-gray-800 sm:h-64"
+            />
+      </section>
+
+      <section className="container mx-auto max-w-7xl px-6 pb-20 sm:pb-24">
+        <div className="mb-10 max-w-2xl">
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-green-600 dark:text-green-300">What you can find here</p>
+          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-4xl">Everything you need to keep learning.</h2>
+          <p className="mt-4 text-base leading-7 text-gray-600 dark:text-gray-400">Purposeful tools and resources, arranged to help you move from finding a topic to studying it with confidence.</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {features.map((card, idx) => {
             const Icon = card.icon;
             return (
               <div
                 key={idx}
-                className="group p-8 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-300 shadow-md hover:shadow-lg"
+                className="group rounded-2xl border border-gray-200 bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-green-200 hover:shadow-xl dark:border-gray-800 dark:bg-gray-900 dark:hover:border-green-900 sm:p-8"
               >
-                <div className="flex items-start space-x-5">
-                  <div className="bg-green-500 text-white p-4 rounded-xl shrink-0 group-hover:scale-110 transition-transform duration-300">
+                <div className="flex items-start gap-5">
+                  <div className="shrink-0 rounded-xl bg-green-100 p-3.5 text-green-700 transition-transform duration-300 group-hover:scale-105 dark:bg-green-400/15 dark:text-green-300">
                     <Icon size={24} />
                   </div>
                   <div>
-                    <h3 className="text-xl md:text-2xl font-semibold mb-2 text-gray-900 dark:text-white">
+                    <h3 className="mb-2 text-xl font-bold text-gray-900 dark:text-white">
                       {card.title}
                     </h3>
-                    <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
+                    <p className="leading-7 text-gray-600 dark:text-gray-400">
                       {card.desc}
                     </p>
                   </div>
@@ -105,6 +103,18 @@ function About({ showNav = true }) {
               </div>
             );
           })}
+        </div>
+      </section>
+
+      <section className="border-t border-gray-200 bg-gray-50 px-6 py-12 dark:border-gray-800 dark:bg-gray-900/60 sm:py-14">
+        <div className="container mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Ready to find your next resource?</h2>
+            <p className="mt-2 text-gray-600 dark:text-gray-400">Start with the course materials organized for your year.</p>
+          </div>
+          <Link to="/courses" className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-green-500 px-6 py-3 font-bold text-white transition hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900">
+            Browse course materials <ArrowRight size={18} aria-hidden="true" />
+          </Link>
         </div>
       </section>
 

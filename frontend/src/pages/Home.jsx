@@ -3,6 +3,7 @@ import About from "./Aboutus";
 import { Link, useNavigate } from "react-router-dom";
 import Navigate from "../component/Nav";
 import { useAuth } from "../component/AuthContext";
+import { ArrowRight, BookOpen, CheckCircle2, Sparkles } from "lucide-react";
 
 function Home() {
   const { clearPendingPath } = useAuth();
@@ -11,8 +12,8 @@ function Home() {
   }, [clearPendingPath]);
 
   return (
-    <div className="bg-white text-black dark:bg-gray-900 dark:text-white">
-      <Nav />
+    <div className="bg-white text-gray-900 dark:bg-gray-950 dark:text-white transition-colors duration-300">
+      <Hero />
       <About showNav={false} />
     </div>
   );
@@ -37,13 +38,14 @@ function Nav() {
   };
 
   return (
-    <div
-      className="bg-cover bg-center min-h-screen relative flex flex-col"
+    <section
+      aria-labelledby="home-heading"
+      className="relative isolate flex min-h-[640px] flex-col overflow-hidden bg-cover bg-center lg:min-h-[720px]"
       style={{ backgroundImage: "url('/images/book.png')" }}
     >
       <div className="absolute inset-0 bg-black bg-opacity-50 dark:bg-opacity-60 z-0"></div>
 
-      <div className="relative z-10 flex flex-col flex-1">
+      <div className="relative z-10 flex flex-1 flex-col">
         <Navigate />
         <div className="flex-1 flex items-center">
           <div className="container mx-auto px-6 md:px-12 py-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-10">
@@ -104,12 +106,20 @@ function Nav() {
               </div>
             </div>
 
-            <div className="bg-black bg-opacity-40 backdrop-blur-sm border border-white/20 rounded-2xl p-6 text-white w-full max-w-md">
-              <h2 className="text-xl font-bold mb-2">Quick Access by Year</h2>
-              <p className="text-sm text-gray-200 mb-5">
-                Jump straight to books, handouts, and study materials organized by academic year.
+            <div aria-labelledby="quick-access-heading" className="w-full max-w-md justify-self-end rounded-3xl border border-white/20 bg-slate-950/55 p-6 text-white shadow-2xl backdrop-blur-md sm:p-8">
+              <div className="mb-6 flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-sm font-semibold uppercase tracking-[0.18em] text-green-300">Quick access</p>
+                  <h2 id="quick-access-heading" className="mt-2 text-2xl font-bold">Choose your year</h2>
+                </div>
+                <div className="rounded-2xl bg-green-400/15 p-3 text-green-300" aria-hidden="true">
+                  <BookOpen size={24} />
+                </div>
+              </div>
+              <p className="mb-6 text-sm leading-6 text-gray-300">
+                Jump straight to books and study materials organized by academic year.
               </p>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {quickYearLinks.map((item) => (
                   <Link
                     key={item.path}
@@ -118,6 +128,7 @@ function Nav() {
                     className="px-4 py-3 rounded-xl bg-white/10 hover:bg-green-400 text-white font-medium text-sm text-center transition-colors border border-white/15"
                   >
                     {item.label}
+                    <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
                   </Link>
                 ))}
               </div>
@@ -134,7 +145,7 @@ function Nav() {
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 
