@@ -15,7 +15,7 @@ const requiredPaths = [
   "frontend/src/component/Books/BooksThirdYear.jsx",
   "frontend/src/component/Books/BooksFourthYear.jsx",
   "frontend/src/component/Books/BooksFifthYear.jsx",
-  "backend/pdf_files.php",
+  "backend/api/catalog/pdf_files.php",
   "docs/README.md",
   "tests/README.md",
   "releases/README.md",

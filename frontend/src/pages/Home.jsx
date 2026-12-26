@@ -1,13 +1,19 @@
-import React from "react";
+import React, { useEffect } from "react";
 import About from "./Aboutus";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Navigate from "../component/Nav";
-import { ArrowRight, BookOpen, CheckCircle2, Sparkles } from "lucide-react";
+import { useAuth } from "../component/AuthContext";
+import { BookOpen } from "lucide-react";
 
 function Home() {
+  const { clearPendingPath } = useAuth();
+  useEffect(() => {
+    clearPendingPath();
+  }, [clearPendingPath]);
+
   return (
     <div className="bg-white text-gray-900 dark:bg-gray-950 dark:text-white transition-colors duration-300">
-      <Hero />
+      <Nav />
       <About showNav={false} />
     </div>
   );
@@ -21,45 +27,76 @@ const quickYearLinks = [
 ];
 
 function Nav() {
+  const { isAuthenticated, user, setPendingPath } = useAuth();
+  const navigate = useNavigate();
+
+  const handleYearSelect = (event, path) => {
+    if (isAuthenticated) return;
+    event.preventDefault();
+    setPendingPath(path);
+    navigate("/login", { state: { from: path } });
+  };
+
   return (
     <section
       aria-labelledby="home-heading"
       className="relative isolate flex min-h-[640px] flex-col overflow-hidden bg-cover bg-center lg:min-h-[720px]"
       style={{ backgroundImage: "url('/images/book.png')" }}
     >
-      <div className="absolute inset-0 -z-10 bg-slate-950/75 dark:bg-slate-950/85" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-br from-slate-950/80 via-slate-900/60 to-green-950/40" />
+      <div className="absolute inset-0 bg-black bg-opacity-50 dark:bg-opacity-60 z-0"></div>
 
       <div className="relative z-10 flex flex-1 flex-col">
         <Navigate />
-        <div className="flex flex-1 items-center">
-          <div className="container mx-auto grid max-w-7xl items-center gap-12 px-6 py-16 md:px-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:py-20">
-            <div className="max-w-3xl">
-              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-green-300/30 bg-green-400/10 px-4 py-2 text-sm font-medium text-green-200 backdrop-blur-sm">
-                <Sparkles size={16} aria-hidden="true" />
-                Built for software engineering students
-              </div>
-              <h1 id="home-heading" className="text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
-                Your study resources,
-                <span className="block text-green-300">all in one place.</span>
+        <div className="flex-1 flex items-center">
+          <div className="container mx-auto px-6 md:px-12 py-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-10">
+            <div className="max-w-2xl">
+              {isAuthenticated && (
+                <p className="inline-flex items-center px-4 py-1.5 rounded-full bg-green-400/20 border border-green-400/40 text-green-300 text-sm font-semibold mb-4">
+                  Welcome back, {user?.user || "Student"}
+                </p>
+              )}
+              <h1 className="text-3xl md:text-6xl font-bold mb-4 text-white dark:text-white leading-tight">
+                ALL IN ONE SOFTWARE
+                <br />
+                ENGINEERING COURSES
               </h1>
-              <p className="mt-6 max-w-2xl text-base leading-8 text-gray-200 sm:text-lg">
-                Find organized books, handouts, assignments, and useful learning materials for every year of your software engineering journey.
+              <p className="text-base md:text-lg text-gray-200 mb-8 max-w-xl">
+                {isAuthenticated
+                  ? "Pick up where you left off and access your books, handouts, and study materials in one place."
+                  : "Create an account to access books, handouts, and study materials organized for every academic year."}
               </p>
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Link
-                  to="/signup"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-400 px-7 py-3.5 text-base font-bold text-slate-950 shadow-lg shadow-green-950/30 transition hover:bg-green-300 focus:outline-none focus:ring-2 focus:ring-green-300 focus:ring-offset-2 focus:ring-offset-slate-900"
-                >
-                  Get started
-                  <ArrowRight size={18} aria-hidden="true" />
-                </Link>
-                <Link
-                  to="/courses"
-                  className="inline-flex items-center justify-center rounded-xl border border-white/60 bg-white/5 px-7 py-3.5 text-base font-bold text-white transition hover:border-white hover:bg-white hover:text-slate-950 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-slate-900"
-                >
-                  Browse resources
-                </Link>
+              <div className="flex flex-wrap gap-4">
+                {isAuthenticated ? (
+                  <>
+                    <Link
+                      to="/courses"
+                      className="bg-green-400 hover:bg-green-500 text-white font-semibold px-10 py-3 rounded-full text-lg transition-colors shadow-md text-center"
+                    >
+                      Explore Resources
+                    </Link>
+                    <Link
+                      to="/profile"
+                      className="border-2 border-white text-white hover:bg-white hover:text-black font-semibold px-8 py-3 rounded-full text-lg transition-colors text-center"
+                    >
+                      My Profile
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      to="/signup"
+                      className="bg-green-400 hover:bg-green-500 text-white font-semibold px-10 py-3 rounded-full text-lg transition-colors shadow-md text-center"
+                    >
+                      Sign-up
+                    </Link>
+                    <Link
+                      to="/courses"
+                      className="text-white hover:text-green-300 font-semibold px-2 py-3 text-lg transition-colors text-center underline-offset-4 hover:underline"
+                    >
+                      Browse Courses
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
 
@@ -81,17 +118,22 @@ function Nav() {
                   <Link
                     key={item.path}
                     to={item.path}
-                    className="group flex items-center justify-between rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:border-green-300/60 hover:bg-green-400 hover:text-slate-950 focus:outline-none focus:ring-2 focus:ring-green-300 focus:ring-offset-2 focus:ring-offset-slate-900"
+                    onClick={(event) => handleYearSelect(event, item.path)}
+                    className="px-4 py-3 rounded-xl bg-white/10 hover:bg-green-400 text-white font-medium text-sm text-center transition-colors border border-white/15"
                   >
                     {item.label}
-                    <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
                   </Link>
                 ))}
               </div>
-              <p className="mt-6 flex items-center gap-2 text-xs text-gray-300">
-                <CheckCircle2 size={15} className="text-green-300" aria-hidden="true" />
-                Simple, organized, and easy to access
-              </p>
+              {!isAuthenticated ? (
+                <p className="text-xs text-gray-200 mt-4">
+                  Create an account or log in to access the year pages and the full ResourceHub features.
+                </p>
+              ) : (
+                <p className="text-xs text-gray-200 mt-4">
+                  You're signed in — select a year to continue learning.
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -100,6 +142,5 @@ function Nav() {
   );
 }
 
-const Hero = () => <Nav />;
-
 export default Home;
+

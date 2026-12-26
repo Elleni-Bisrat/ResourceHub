@@ -1,8 +1,20 @@
-<?php
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: POST");
+﻿<?php
+session_start();
+
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+$allowed_origins = ['http://localhost:3000', 'http://127.0.0.1:3000'];
+if (in_array($origin, $allowed_origins, true)) {
+    header("Access-Control-Allow-Origin: $origin");
+    header("Access-Control-Allow-Credentials: true");
+}
+header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
 header("Content-Type: application/json");
+
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(200);
+    exit();
+}
 
 $db = require __DIR__ . '/db_config.php';
 $conn = new mysqli($db['host'], $db['username'], $db['password'], $db['dbname']);
@@ -13,8 +25,6 @@ if ($conn->connect_error) {
 }
 
 $eData = file_get_contents("php://input");
-
-file_put_contents("log.txt", $eData);
 
 $dData = json_decode($eData, true);
 
@@ -47,6 +57,9 @@ if ($user !== "" && $email !== "" && $password !== "") {
             if (!password_verify($password, $row['password'])) {
                 $result = "Invalid password!";
             } else {
+                session_regenerate_id(true);
+                $_SESSION['user_id'] = (int) $row['id'];
+                $_SESSION['role'] = $row['role'] ?? 'student';
                 $result = "Logged in successfully! Redirecting...";
             }
         }
@@ -57,6 +70,6 @@ if ($user !== "" && $email !== "" && $password !== "") {
     $result = "All fields are required!";
 }
 
-echo json_encode(["result" => $result]);
+echo json_encode(["result" => $result, "role" => $_SESSION['role'] ?? null]);
 $conn->close();
 ?>

@@ -1,11 +1,18 @@
-<?php
+﻿<?php
+session_start();
 // Enable error reporting
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
-// Handle CORS
-header("Access-Control-Allow-Origin: *");
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+$allowed_origins = ['http://localhost:3000', 'http://127.0.0.1:3000'];
+if (in_array($origin, $allowed_origins, true)) {
+    header("Access-Control-Allow-Origin: $origin");
+    header("Access-Control-Allow-Credentials: true");
+} else {
+    header("Access-Control-Allow-Origin: *");
+}
 header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
 header("Content-Type: application/json; charset=UTF-8");
@@ -87,6 +94,9 @@ $stmt = $conn->prepare("INSERT INTO login (username, email, password) VALUES (?,
 $stmt->bind_param("sss", $user, $email, $hashed_password);
 
 if ($stmt->execute()) {
+    session_regenerate_id(true);
+    $_SESSION['user_id'] = (int) $conn->insert_id;
+    $_SESSION['role'] = 'student';
     http_response_code(201);
     echo json_encode(["result" => "Signup successful"]);
 } else {

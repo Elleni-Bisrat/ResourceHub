@@ -1,7 +1,9 @@
-import React, { useState } from "react";
+import { API_ENDPOINTS } from "../config/api";
+import React, { useEffect, useState } from "react";
 import Navigate from "../component/Nav";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Footer from "../component/Footer";
+import { useAuth } from "../component/AuthContext";
 
 function Login() {
   const [user, setUser] = useState("");
@@ -9,6 +11,15 @@ function Login() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [msg, setMsg] = useState("");
+  const { signIn, pendingPath, setPendingPath, clearPendingPath } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.state?.from) {
+      setPendingPath(location.state.from);
+    }
+  }, [location.state, setPendingPath]);
 
   const handleInput = (e, type) => {
     switch (type) {
@@ -37,7 +48,7 @@ function Login() {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!user || !email || !password) {
@@ -49,45 +60,48 @@ function Login() {
     setError("");
     setMsg("Logging in...");
 
-    fetch("http://localhost/loginphp/login.php", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        user: user,
-        email: email,
-        password: password,
-      }),
-    })
-      .then(async (response) => {
-        const text = await response.text();
-        console.log("Raw response:", text);
-        try {
-          const json = JSON.parse(text);
-          if (
-            json.result === "Invalid username!" ||
-            json.result === "Invalid email!" ||
-            json.result === "Invalid password!"
-          ) {
-            setError(json.result);
-            setMsg("");
-          } else {
-            setMsg(json.result);
-            setError("");
-          }
-        } catch (err) {
-          setError("JSON parse error: " + text.slice(0, 100));
-        }
-      })
-      .catch((err) => {
-        setError("Fetch error: " + err.message);
+    try {
+      const response = await fetch(API_ENDPOINTS.login, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          user: user,
+          email: email,
+          password: password,
+        }),
       });
-    setUser("");
-    setEmail("");
-    setPassword("");
 
+      const text = await response.text();
+      console.log("Raw response:", text);
+      const json = JSON.parse(text);
+
+      if (json.result !== "Logged in successfully! Redirecting...") {
+        setError(json.result || "Login failed");
+        setMsg("");
+        return;
+      }
+
+      const target = location.state?.from || pendingPath || "/";
+      signIn({ user, email, role: json.role || "student" });
+      clearPendingPath();
+      setMsg(json.result);
+      setError("");
+      setUser("");
+      setEmail("");
+      setPassword("");
+      navigate(target, { replace: true });
+    } catch (err) {
+      setError("Fetch error: " + err.message);
+      setMsg("");
+    }
   };
+
+  const targetLabel = pendingPath
+    ? pendingPath.replace(/^\/(Books|Handouts)/, "").replace(/Year$/, " Year")
+    : "";
 
   return (
     <div
@@ -95,6 +109,11 @@ function Login() {
       style={{ backgroundImage: "url('/images/book.png')" }}
     >
       <Navigate />
+      {pendingPath && (
+        <div className="mx-auto mt-4 max-w-2xl px-4 text-center text-sm text-gray-100 bg-black bg-opacity-50 border border-green-400/40 rounded-xl py-3">
+          Please log in or create an account to access {targetLabel} and the full ResourceHub features.
+        </div>
+      )}
       <div className="flex m-20 ">
         <div className="flex justify-center item-center rounded shadow-4xl p-10 mt-10 bg-[rgb(35,40,32)]  ">
           <form action="" method="" onSubmit={handleSubmit}>
@@ -107,27 +126,30 @@ function Login() {
                 )}
               </p>
             </div>
-            <label htmlFor="">Username</label>
+            <label htmlFor="login-username">Username</label>
             <br />
             <input
+              id="login-username"
               type="text"
               value={user}
               onChange={(e) => handleInput(e, "user")}
               className="focus:outline-none rounded text-black"
             />
             <br />
-            <label htmlFor="">Email</label>
+            <label htmlFor="login-email">Email</label>
             <br />
             <input
+              id="login-email"
               type="email"
               value={email}
               onChange={(e) => handleInput(e, "email")}
               className="focus:outline-none rounded text-black"
             />
             <br />
-            <label htmlFor="">Password</label>
+            <label htmlFor="login-password">Password</label>
             <br />
             <input
+              id="login-password"
               type="password"
               value={password}
               onChange={(e) => handleInput(e, "password")}
@@ -135,11 +157,11 @@ function Login() {
             />
             <br />
             <br />
-            <button className="h-6 w-full bg-green-500 rounded"> 
-              <Link to="logindestination">Login</Link>
+            <button type="submit" className="h-6 w-full bg-green-500 rounded hover:bg-green-600">
+              Login
             </button>
             <p className="mt-4 text-sm">Don't have an account
-              <Link to="/signup" className="text-blue-400"> signup</Link>
+              <Link to="/signup" state={location.state} className="text-blue-400"> signup</Link>
             </p>
           </form>
         </div>
