@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $db = require __DIR__ . '/db_config.php';
 $conn = new mysqli($db['host'], $db['username'], $db['password'], $db['dbname']);
 

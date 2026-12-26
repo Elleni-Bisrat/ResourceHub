@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once __DIR__ . '/admin_auth.php';
 
 function notify_json_error($status, $message) {

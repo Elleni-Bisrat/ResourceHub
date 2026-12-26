@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once __DIR__ . '/admin_auth.php';
 admin_session_headers();
 $conn = admin_db();

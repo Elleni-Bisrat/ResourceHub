@@ -3,7 +3,7 @@ import About from "./Aboutus";
 import { Link, useNavigate } from "react-router-dom";
 import Navigate from "../component/Nav";
 import { useAuth } from "../component/AuthContext";
-import { ArrowRight, BookOpen, CheckCircle2, Sparkles } from "lucide-react";
+import { BookOpen } from "lucide-react";
 
 function Home() {
   const { clearPendingPath } = useAuth();
@@ -13,7 +13,7 @@ function Home() {
 
   return (
     <div className="bg-white text-gray-900 dark:bg-gray-950 dark:text-white transition-colors duration-300">
-      <Hero />
+      <Nav />
       <About showNav={false} />
     </div>
   );
@@ -90,12 +90,6 @@ function Nav() {
                       Sign-up
                     </Link>
                     <Link
-                      to="/login"
-                      className="border-2 border-white text-white hover:bg-white hover:text-black font-semibold px-8 py-3 rounded-full text-lg transition-colors text-center"
-                    >
-                      Login
-                    </Link>
-                    <Link
                       to="/courses"
                       className="text-white hover:text-green-300 font-semibold px-2 py-3 text-lg transition-colors text-center underline-offset-4 hover:underline"
                     >
@@ -128,7 +122,6 @@ function Nav() {
                     className="px-4 py-3 rounded-xl bg-white/10 hover:bg-green-400 text-white font-medium text-sm text-center transition-colors border border-white/15"
                   >
                     {item.label}
-                    <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
                   </Link>
                 ))}
               </div>
@@ -150,3 +143,4 @@ function Nav() {
 }
 
 export default Home;
+

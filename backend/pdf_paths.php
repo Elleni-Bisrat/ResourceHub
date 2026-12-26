@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 function rh_normalize_path($path) {
     return preg_replace('#/+#', '/', str_replace('\\', '/', (string)$path));
 }

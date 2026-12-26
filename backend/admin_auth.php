@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once __DIR__ . '/pdf_paths.php';
 
 function admin_session_headers() {

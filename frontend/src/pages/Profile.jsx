@@ -63,6 +63,10 @@ function Profile() {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [year, setYear] = useState("");
+  const [savingYear, setSavingYear] = useState(false);
+  const [yearMsg, setYearMsg] = useState("");
+  const [yearErr, setYearErr] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -87,7 +91,7 @@ function Profile() {
           throw new Error(data.error || "Failed to load profile.");
         }
 
-        if (!cancelled) setProfile(data.user);
+        if (!cancelled) { setProfile(data.user); setYear(data.user?.year || ""); }
       } catch (err) {
         if (!cancelled) setError(err.message || "Failed to load profile.");
       } finally {
@@ -106,12 +110,38 @@ function Profile() {
     navigate("/login");
   };
 
+  const handleYearSave = async () => {
+    setYearMsg(""); setYearErr("");
+    if (!/^[1-5]$/.test(year)) { setYearErr("Select a valid academic year (1-5)."); return; }
+    setSavingYear(true);
+    try {
+      const response = await fetch(API_ENDPOINTS.profile, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ year }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (response.status === 401) { await logout(); navigate("/login", { replace: true }); return; }
+        throw new Error(data.error || "Failed to update academic year.");
+      }
+      setProfile(data.user);
+      setYear(data.user?.year || "");
+      setYearMsg("Academic year updated.");
+    } catch (err) {
+      setYearErr(err.message || "Failed to update academic year.");
+    } finally {
+      setSavingYear(false);
+    }
+  };
+
   const overviewCards = profile
     ? [
         { label: "Username", value: profile.username, icon: User, tone: "green" },
         { label: "Email address", value: profile.email, icon: Mail, tone: "blue" },
         { label: "Account ID", value: `#${profile.id}`, icon: Hash, tone: "green" },
-        { label: "Account status", value: "Authenticated", icon: ShieldCheck, tone: "blue" },
+        { label: "Academic year", value: profile.year ? `Year ${profile.year}` : "Not set", icon: GraduationCap, tone: "blue" },
       ]
     : [];
 
@@ -234,6 +264,7 @@ function Profile() {
                     { label: "Username", value: profile.username, icon: User },
                     { label: "Email address", value: profile.email, icon: Mail },
                     { label: "Account ID", value: `#${profile.id}`, icon: Hash },
+                    { label: "Academic year", value: profile.year ? `Year ${profile.year}` : "Not set", icon: GraduationCap },
                   ].map((row) => {
                     const Icon = row.icon;
                     return (
@@ -251,6 +282,48 @@ function Profile() {
                     );
                   })}
                 </dl>
+              </section>
+
+              <section
+                aria-labelledby="academic-year-heading"
+                className="p-6 md:p-8 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-md"
+              >
+                <h2
+                  id="academic-year-heading"
+                  className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white border-l-4 border-green-400 pl-4 mb-2"
+                >
+                  Academic Year
+                </h2>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-5">
+                  Set your current academic year so you receive year-targeted announcements.
+                </p>
+                <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+                  <label className="flex-1">
+                    <span className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Your year</span>
+                    <select
+                      value={year}
+                      onChange={(e) => { setYear(e.target.value); setYearMsg(""); setYearErr(""); }}
+                      className="w-full h-10 px-4 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
+                    >
+                      <option value="">Select year</option>
+                      <option value="1">Year 1</option>
+                      <option value="2">Year 2</option>
+                      <option value="3">Year 3</option>
+                      <option value="4">Year 4</option>
+                      <option value="5">Year 5</option>
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleYearSave}
+                    disabled={savingYear}
+                    className="inline-flex items-center justify-center gap-2 bg-green-400 hover:bg-green-500 disabled:opacity-60 text-white font-semibold px-6 py-2.5 rounded-full text-sm transition-colors"
+                  >
+                    {savingYear ? <><Loader2 size={16} className="animate-spin" />Saving...</> : "Save year"}
+                  </button>
+                </div>
+                {yearMsg && <p className="mt-3 text-sm text-green-600 dark:text-green-400">{yearMsg}</p>}
+                {yearErr && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{yearErr}</p>}
               </section>
 
               <section

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once __DIR__ . '/admin_auth.php';
 admin_session_headers();
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') admin_json(405, ['error' => 'Method not allowed']);
