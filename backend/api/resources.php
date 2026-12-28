@@ -1,15 +1,5 @@
 <?php
-/**
- * Endpoint adapter — GET /backend/api/resources.php
- *
- * Public listing of approved resources.
- *   ?type=book|handout            (required)
- *   &year=2                       (optional)
- *   &course_id=17                 (optional, resolved via ICourseLookup)
- *   &course_name=Discrete Maths   (optional, resolved via ICourseLookup)
- *
- * Thin controller; all logic lives in the Resource Management component.
- */
+
 require_once dirname(__DIR__) . '/components/common/autoload.php';
 
 RH_Http::cors();

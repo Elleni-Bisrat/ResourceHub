@@ -1,20 +1,14 @@
 <?php
-/**
- * Academic Catalog — Course Lookup (ICourseLookup provider)
- *
- * The Resource Management registration scanner resolves folder-derived
- * course names through these operations instead of owning catalog data.
- */
+
 class CourseLookup {
 
-    /** Normalize a course name for fuzzy comparison. */
+
     private static function normalize($name) {
         $name = strtolower(trim((string) $name));
         $name = preg_replace('/[^a-z0-9]+/', '', $name);
         return $name;
     }
 
-    /** Initials of a catalog course name (e.g. "Internet Programming 2" -> "ip2"). */
     private static function initials($name) {
         $tokens = preg_split('/[^a-z0-9]+/i', strtolower(trim((string) $name)));
         $initials = '';
@@ -26,11 +20,7 @@ class CourseLookup {
         return $initials;
     }
 
-    /**
-     * Similarity score (0..1) between a raw probe name and a catalog name.
-     * Handles scanner/frontend variants such as "DiscreteMaths",
-     * "FundamentalC", and "IPII".
-     */
+
     private static function score($probe, $candidateName) {
         $needle     = self::normalize($probe);
         $candidate  = self::normalize($candidateName);
@@ -56,20 +46,17 @@ class CourseLookup {
             $score = max($score, 0.7);
         }
 
-        // Alpha-only initials (drops trailing digits): "ip2" -> "ip".
+
         $alphaInitials = preg_replace('/[^a-z]/', '', $initials);
         if (strlen($alphaInitials) >= 2 && strpos($needle, $alphaInitials) === 0) {
             $score = max($score, 0.7);
         }
 
-        // Shared six-character prefix: "fundamentalc..." matches
-        // "fundamentalsofprogrammingc..." strongly.
         if (strlen($needle) >= 6 && strpos($candidate, substr($needle, 0, 6)) === 0) {
             $score = max($score, 0.75);
         }
 
-        // Roman-numeral suffix: "IPII" resolves to the "... 2" course
-        // rather than the equal-initials "... 1" course.
+
         if (preg_match('/^(.*?)(iii|ii|iv)$/i', $probe, $roman)) {
             $map = ['iii' => '3', 'ii' => '2', 'iv' => '4'];
             $digit = $map[strtolower($roman[2])];

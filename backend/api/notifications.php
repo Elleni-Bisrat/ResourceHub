@@ -1,13 +1,5 @@
 <?php
-/**
- * Endpoint adapter — /backend/api/notifications.php
- *
- * GET                       — list the caller's notifications
- * POST {action: mark_read, notification_id} — mark one as read
- *
- * Any authenticated user may use these (permission 'download'); users
- * only ever see or modify their own notifications.
- */
+
 require_once dirname(__DIR__) . '/components/common/autoload.php';
 
 RH_Http::cors();

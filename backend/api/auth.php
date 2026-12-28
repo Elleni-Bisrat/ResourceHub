@@ -1,11 +1,5 @@
 <?php
-/**
- * Endpoint adapter — GET /backend/api/auth.php
- *
- * Returns the authenticated user for a presented bearer token so the
- * frontend can bootstrap its session context after a page reload.
- * No token / invalid token => 401.
- */
+
 require_once dirname(__DIR__) . '/components/common/autoload.php';
 
 RH_Http::cors();

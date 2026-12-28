@@ -1,10 +1,5 @@
 <?php
-/**
- * Approval Workflow — Approval Statistics (IApprovalStatistics provider)
- *
- * Reporting consumes getApprovalStatistics() through this interface and
- * never reads submissions / approval_decisions itself.
- */
+
 class ApprovalStatistics {
 
     /**
