@@ -1,13 +1,5 @@
 <?php
-/**
- * Resource Management — Registration Scanner
- *
- * Single shared routine that registers PDFs found under
- * backend/Bookscollection/{bigBooks,handouts} into the resource tables.
- * Replaces the previously duplicated books.php / handouts.php scanners.
- * Course metadata is canonicalized through ICourseLookup
- * (Academic Catalog) instead of folder names being authoritative.
- */
+
 class RegistrationScanner {
 
     private static $collectionRoots = [
@@ -21,7 +13,7 @@ class RegistrationScanner {
         'year1'       => 1, 'year2'      => 2, 'year3'     => 3, 'year4'     => 4, 'year5'    => 5,
     ];
 
-    /** Recursively collect PDF paths under a directory. */
+
     private static function collectPdfs($dir) {
         $found = [];
         if (!is_dir($dir)) {
@@ -39,27 +31,19 @@ class RegistrationScanner {
         return $found;
     }
 
-    /** Extract chapter number from a handout file name, if present. */
+
     private static function extractChapter($fileName) {
         if (preg_match('/Ch[-\s]*(\d+)/i', $fileName, $m))  return (int) $m[1];
         if (preg_match('/Chapter[-\s]*(\d+)/i', $fileName, $m)) return (int) $m[1];
         return null;
     }
 
-    /** Normalize a folder-derived course label. */
+
     private static function cleanCourseName($raw) {
         $name = ucwords(str_replace(['_', '-', '%20'], ' ', $raw));
         return preg_replace('/[^a-zA-Z0-9\s]/', '', $name);
     }
 
-    /**
-     * Scan one resource type's collection and register every new PDF.
-     * Operator-run registration marks resources approved (trusted path);
-     * contributor submissions enter as pending instead.
-     *
-     * @param  string $type 'book' or 'handout'
-     * @return array  ['inserted' => int, 'skipped' => int]
-     */
     public static function scan($type) {
         // backend/ lives two levels above this component directory.
         $root = dirname(dirname(__DIR__)) . '/' . self::$collectionRoots[$type];

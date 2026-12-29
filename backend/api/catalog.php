@@ -1,11 +1,5 @@
 <?php
-/**
- * Endpoint adapter — GET /backend/api/catalog.php[?year=N]
- *
- * Public academic catalog: full structure by default, or one year's
- * semesters/courses when a year parameter is supplied. Thin controller;
- * all logic lives in the Academic Catalog component.
- */
+
 require_once dirname(__DIR__) . '/components/common/autoload.php';
 
 RH_Http::cors();

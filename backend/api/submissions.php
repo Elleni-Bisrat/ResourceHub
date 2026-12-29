@@ -1,18 +1,5 @@
 <?php
-/**
- * Endpoint adapter — /backend/api/submissions.php
- *
- * GET  ?status=pending                    — admin review queue
- * POST {resource_type, resource_id}        — contributor opens a submission
- *      {resource_type, year, course_name, file_name, chapter?}
- *                                          — contributor stages a pending
- *                                            resource and opens a submission
- *      {action: decide, submission_id, decision, rejection_reason?}
- *                                          — admin decision
- *
- * Permissions are enforced here through IAuthorization
- * (PermissionService::requirePermission), never only in React.
- */
+
 require_once dirname(__DIR__) . '/components/common/autoload.php';
 
 RH_Http::cors();

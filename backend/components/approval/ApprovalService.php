@@ -1,21 +1,8 @@
 <?php
-/**
- * Approval Workflow — Approval Service
- *
- * Owns decisions. Authorization goes through IAuthorization
- * (PermissionService), publication through IResourcePublishing
- * (PublishingService), and contributor messaging through INotification
- * (NotificationService). No other component's tables are touched.
- */
+
 class ApprovalService {
 
-    /**
-     * Pending review queue. Composes resource metadata (via Resource
-     * Management lookup) and contributor names (via Identity & Access
-     * lookup) in PHP instead of cross-component SQL joins.
-     *
-     * @return array
-     */
+
     public static function getPendingQueue() {
         $rows = RH_DB::get()->query(
             'SELECT s.id, s.resource_type, s.resource_id, s.contributor_id, s.submitted_at
@@ -46,15 +33,9 @@ class ApprovalService {
         return $queue;
     }
 
-    /**
-     * Record an approve/reject decision and coordinate publication and
-     * notification through their interfaces.
-     *
-     * @return array ['ok' => true]
-     *               ['ok' => false, 'status' => int, 'error' => string]
-     */
+
     public static function decide($submissionId, $reviewerId, $decision, $rejectionReason = '') {
-        // IAuthorization: only admins may review submissions.
+        
         if (!PermissionService::checkPermission((int) $reviewerId, 'review_submissions')) {
             return ['ok' => false, 'status' => 403, 'error' => 'Permission denied'];
         }
@@ -106,8 +87,7 @@ class ApprovalService {
         $contributorId = (int) $submission['contributor_id'];
 
         if ($decision === 'approved') {
-            // IResourcePublishing: only approved resources become public;
-            // also moves the PDF from pending/ into its collection folder.
+           
             PublishingService::publishApprovedResource((int) $submission['resource_id'], $submission['resource_type']);
 
             // INotification: inform the contributor.

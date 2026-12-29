@@ -1,17 +1,7 @@
 <?php
-/**
- * Reporting — Excel (.xlsx) export writer.
- *
- * Emits a minimal valid workbook with ZipArchive and inline-string
- * worksheet XML; no third-party spreadsheet library is required. Falls
- * back to CSV bytes when ZipArchive is unavailable.
- */
+
 class ExcelWriter {
 
-    /**
-     * @param  array $datasets [{sheet_name, headers, rows}]
-     * @return array ['content' => string, 'mime' => string, 'extension' => 'xlsx'|'csv']
-     */
     public static function produce(array $datasets) {
         if (!class_exists('ZipArchive')) {
             return [

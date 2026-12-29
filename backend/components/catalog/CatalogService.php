@@ -1,12 +1,5 @@
 <?php
-/**
- * Academic Catalog — Catalog Service
- *
- * Owns all SQL against departments/courses and builds the academic
- * structure other components and the frontend consume. Resource
- * Management resolves course metadata through ICourseLookup
- * (CourseLookup) instead of querying these tables itself.
- */
+
 class CatalogService {
 
     /** @return PDO */
@@ -14,12 +7,7 @@ class CatalogService {
         return RH_DB::get();
     }
 
-    /**
-     * Full academic structure:
-     * [{department, years: [{year, semesters: [{semester, course_count, courses: [{id, name}]}]}]}]
-     *
-     * @return array
-     */
+
     public static function getFullStructure() {
         $rows = self::pdo()->query(
             'SELECT d.id AS department_id, d.name AS department,
@@ -75,13 +63,7 @@ class CatalogService {
         return $result;
     }
 
-    /**
-     * Courses for one academic year:
-     * [{semester, course_count, courses: [{id, name}]}]
-     *
-     * @param  int $year
-     * @return array
-     */
+
     public static function getCoursesByYear($year) {
         $year = (int) $year;
         foreach (self::getFullStructure() as $department) {

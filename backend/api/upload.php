@@ -1,34 +1,13 @@
 <?php
-/**
- * Endpoint adapter — POST /backend/api/upload.php (multipart/form-data)
- *
- * Accepts a PDF file from an authenticated contributor or admin, validates
- * it, and saves it to backend/Bookscollection/pending/ with a
- * collision-safe name. Returns the stored file name so the submission form
- * can reference it when calling api/submissions.php.
- *
- * Fields:
- *   file  — the PDF binary (required)
- *
- * Response (201):
- *   { "file_name": "1718000000_abc123_original.pdf" }
- *
- * The file stays in pending/ until an admin approves the linked
- * submission, at which point it is moved into bigBooks/ or handouts/.
- * On rejection the file is deleted from pending/.
- */
+
 require_once dirname(__DIR__) . '/components/common/autoload.php';
 
 RH_Http::cors();
 RH_Http::preflight();
 RH_Http::requireMethod('POST');
 
-// Any authenticated contributor or admin may upload.
 $contributorId = PermissionService::requirePermission('submit_resource');
 
-// -------------------------------------------------------------------------
-// Validate the uploaded file
-// -------------------------------------------------------------------------
 
 if (!isset($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
     $code = isset($_FILES['file']) ? $_FILES['file']['error'] : -1;
@@ -65,9 +44,6 @@ if ($mime !== 'application/pdf') {
     RH_Http::error(400, 'File content is not a valid PDF');
 }
 
-// -------------------------------------------------------------------------
-// Build a collision-safe stored name and move the upload
-// -------------------------------------------------------------------------
 
 $pendingDir = dirname(__DIR__) . '/Bookscollection/pending/';
 

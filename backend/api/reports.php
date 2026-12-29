@@ -1,14 +1,5 @@
 <?php
-/**
- * Endpoint adapter — GET /backend/api/reports.php
- *
- *   ?dataset=users|resources|approvals|academic   (required)
- *   &export=xlsx|csv                              (optional download)
- *
- * Admin-only (IAuthorization permission 'view_reports'). All numbers are
- * obtained from the responsible components through their statistics
- * interfaces; Reporting owns no business tables.
- */
+
 require_once dirname(__DIR__) . '/components/common/autoload.php';
 
 RH_Http::cors();

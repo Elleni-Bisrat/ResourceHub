@@ -1,18 +1,8 @@
 <?php
-/**
- * Notification — Notification Service (INotification provider)
- *
- * Owns the notifications table. Any component may deliver a message by
- * calling sendNotification(userId, message); delivery and read state are
- * managed exclusively here.
- */
+
 class NotificationService {
 
-    /**
-     * INotification: sendNotification(userId, message)
-     *
-     * @return int New notification id.
-     */
+
     public static function sendNotification($userId, $message) {
         $message = trim((string) $message);
         if ($message === '') {
@@ -30,11 +20,7 @@ class NotificationService {
         return (int) RH_DB::get()->lastInsertId();
     }
 
-    /**
-     * All notifications for one user, newest first.
-     *
-     * @return array
-     */
+
     public static function getNotificationsForUser($userId) {
         $stmt = RH_DB::get()->prepare(
             'SELECT id, message, is_read, created_at
