@@ -1,16 +1,7 @@
 <?php
-/**
- * Reporting — CSV export writer.
- *
- * Accepts the same datasets as ExcelWriter and emits CSV bytes for the
- * first sheet (Excel opens CSV natively).
- */
+
 class CsvWriter {
 
-    /**
-     * @param  array $datasets [{sheet_name, headers, rows}]
-     * @return string CSV content
-     */
     public static function produce(array $datasets) {
         $first = isset($datasets[0]) ? $datasets[0] : ['headers' => [], 'rows' => []];
 

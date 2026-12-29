@@ -1,11 +1,5 @@
 <?php
-/**
- * Resource Management — Publishing Service (IResourcePublishing provider)
- *
- * The Approval Workflow component publishes or stages resources through
- * this interface only; it never writes books_table / handouts_table
- * directly.
- */
+
 class PublishingService {
 
     private static function tableFor($type) {
@@ -14,17 +8,6 @@ class PublishingService {
         return null;
     }
 
-    /**
-     * IResourcePublishing: publishApprovedResource(resourceId, type)
-     *
-     * Sets status = 'approved' and moves the PDF from pending/ into the
-     * appropriate collection folder (bigBooks/ for books, handouts/ for
-     * handouts). Idempotent — if the file is already in its collection
-     * folder (operator-registered resource) the move is skipped safely.
-     * Returns false when the resource does not exist.
-     *
-     * @return bool
-     */
     public static function publishApprovedResource($resourceId, $type) {
         $table = self::tableFor($type);
         if ($table === null) {

@@ -1,17 +1,7 @@
 <?php
-/**
- * Resource Management — Resource Statistics (IResourceStatistics provider)
- *
- * Reporting consumes getResourceStatistics() through this interface and
- * never aggregates books_table / handouts_table itself.
- */
+
 class ResourceStatistics {
 
-    /**
-     * IResourceStatistics: getResourceStatistics()
-     *
-     * @return array
-     */
     public static function getResourceStatistics() {
         $pdo = RH_DB::get();
 
@@ -52,8 +42,7 @@ class ResourceStatistics {
              ORDER BY download_count DESC, file_name LIMIT 10"
         )->fetchAll();
 
-        // Approved resource counts keyed by catalog course name; Reporting
-        // merges these into academic report breakdowns through this interface.
+
         $byCourse = [];
         foreach (['books_table', 'handouts_table'] as $table) {
             $rows = $pdo->query(

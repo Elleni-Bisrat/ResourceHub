@@ -1,15 +1,8 @@
 <?php
-/**
- * Resource Management — Resource Service
- *
- * Owns every query against books_table / handouts_table. Books and
- * handouts are two resource types inside this one component. Public
- * listing and search only ever return approved resources; download
- * delivery is gated on the same status column.
- */
+
 class ResourceService {
 
-    /** @return string|null Table name for a resource type. */
+
     private static function tableFor($type) {
         if ($type === 'book')   return 'books_table';
         if ($type === 'handout') return 'handouts_table';
@@ -20,15 +13,7 @@ class ResourceService {
         return self::tableFor($type) !== null;
     }
 
-    /**
-     * List resource metadata filtered by year and/or course name.
-     * Only approved resources are returned.
-     *
-     * @param  string      $type       'book' or 'handout'
-     * @param  int|null    $year
-     * @param  string|null $courseName Exact catalog course name filter
-     * @return array
-     */
+
     public static function listResources($type, $year = null, $courseName = null) {
         $table = self::tableFor($type);
         if ($table === null) {
@@ -57,12 +42,7 @@ class ResourceService {
         }, $stmt->fetchAll());
     }
 
-    /**
-     * Search resources by course name (fuzzy LIKE), optionally by chapter.
-     * Returns every approved match, not a single arbitrary row.
-     *
-     * @return array
-     */
+
     public static function findByCourse($type, $courseName, $chapter = null) {
         $table = self::tableFor($type);
         if ($table === null) {
@@ -85,7 +65,6 @@ class ResourceService {
         return $stmt->fetchAll();
     }
 
-    /** Approved resource lookup by file name (books download endpoint). */
     public static function findApprovedByName($type, $fileName) {
         $table = self::tableFor($type);
         if ($table === null) {
@@ -136,11 +115,7 @@ class ResourceService {
         )->fetchAll(PDO::FETCH_COLUMN);
     }
 
-    /**
-     * Cross-component lookup consumed by the Approval Workflow:
-     * resource summary for review screens and submission validation,
-     * including submission ownership. Path details stay internal.
-     */
+
     public static function getResourceSummary($type, $id) {
         $table = self::tableFor($type);
         if ($table === null) {
