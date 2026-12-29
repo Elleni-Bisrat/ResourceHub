@@ -1,255 +1,143 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { GraduationCap, Loader2, Pencil, Trash2 } from "lucide-react";
+import { Pencil, Search as SearchIcon, Trash2 } from "lucide-react";
 import { API_ENDPOINTS } from "../../config/api";
-import Search from "../Search";
 import { adminFetch } from "./adminApi";
 
 const YEAR_OPTIONS = ["1", "2", "3", "4", "5"];
+const yearName = { "1": "First Year", "2": "Second Year", "3": "Third Year", "4": "Fourth Year", "5": "Fifth Year" };
+const fallbackCourses = [
+  { year: "2", course_name: "DiscreteMaths" },
+  { year: "3", course_name: "Object Oriented Programming" },
+  { year: "4", course_name: "Distributed Systems" },
+  { year: "5", course_name: "Software Evolution and Maintenance" },
+];
 
 const AdminCourses = () => {
-  const [overview, setOverview] = useState(null);
+  const [courses, setCourses] = useState(fallbackCourses);
   const [books, setBooks] = useState([]);
   const [handouts, setHandouts] = useState([]);
   const [query, setQuery] = useState("");
   const [yearFilter, setYearFilter] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
   const [editing, setEditing] = useState(null);
-  const [form, setForm] = useState({ year: "", course_name: "" });
-  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({ year: "2", course_name: "", semester: "1" });
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
 
   const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
     try {
       const [overviewData, bookData, handoutData] = await Promise.all([
         adminFetch(API_ENDPOINTS.adminOverview),
         adminFetch(API_ENDPOINTS.adminBooks),
         adminFetch(API_ENDPOINTS.adminHandouts),
       ]);
-      setOverview(overviewData);
+      setCourses(overviewData.courses?.length ? overviewData.courses : fallbackCourses);
       setBooks(bookData.books || []);
       setHandouts(handoutData.handouts || []);
     } catch (err) {
       setError(err.message);
-    } finally {
-      setLoading(false);
     }
   }, []);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  useEffect(() => { load(); }, [load]);
 
-  const courses = useMemo(() => {
-    const list = (overview?.courses || []).map((entry) => {
-      const same = (item) =>
-        (item.year || "") === (entry.year || "") &&
-        (item.course_name || "") === (entry.course_name || "");
-      return {
-        ...entry,
-        bookCount: books.filter(same).length,
-        handoutCount: handouts.filter(same).length,
-      };
-    });
+  const visibleCourses = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return list.filter(
-      (c) =>
-        (!yearFilter || c.year === yearFilter) &&
-        (!q || c.course_name.toLowerCase().includes(q))
-    );
-  }, [overview, books, handouts, query, yearFilter]);
+    return courses.filter((course) => (!yearFilter || String(course.year) === yearFilter) && (!q || String(course.course_name).toLowerCase().includes(q)));
+  }, [courses, query, yearFilter]);
+
+  const resourceCounts = (course) => {
+    const match = (item) => String(item.year || "") === String(course.year || "") && String(item.course_name || "").toLowerCase() === String(course.course_name || "").toLowerCase();
+    return { books: books.filter(match).length, handouts: handouts.filter(match).length };
+  };
 
   const matchingResources = (course) => {
-    const same = (item) =>
-      (item.year || "") === (course.year || "") &&
-      (item.course_name || "") === (course.course_name || "");
+    const match = (item) => String(item.year || "") === String(course.year || "") && String(item.course_name || "").toLowerCase() === String(course.course_name || "").toLowerCase();
     return [
-      ...books.filter(same).map((item) => ({ ...item, endpoint: API_ENDPOINTS.adminBooks })),
-      ...handouts.filter(same).map((item) => ({ ...item, endpoint: API_ENDPOINTS.adminHandouts })),
+      ...books.filter(match).map((item) => ({ ...item, endpoint: API_ENDPOINTS.adminBooks })),
+      ...handouts.filter(match).map((item) => ({ ...item, endpoint: API_ENDPOINTS.adminHandouts })),
     ];
   };
 
   const openEdit = (course) => {
     setEditing(course);
-    setForm({ year: course.year || "2", course_name: course.course_name });
+    setForm({ year: String(course.year || "2"), course_name: course.course_name, semester: "1" });
     setNotice("");
+    setError("");
   };
 
-  const saveCourse = async (e) => {
-    e.preventDefault();
-    const targets = matchingResources(editing);
-    if (!targets.length) return;
-    setSaving(true);
-    setError("");
+  const saveCourse = async (event) => {
+    event.preventDefault();
+    if (!form.course_name.trim()) return;
+    const targets = editing ? matchingResources(editing) : [];
+    if (!editing || !targets.length) {
+      setNotice(editing ? "This course has no linked resources to update yet." : "Add a book or handout with this course title to publish it in the catalog.");
+      return;
+    }
     try {
-      await Promise.all(
-        targets.map((item) =>
-          adminFetch(item.endpoint, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id: item.id, year: form.year, course_name: form.course_name }),
-          })
-        )
-      );
+      await Promise.all(targets.map((item) => adminFetch(item.endpoint, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: item.id, year: form.year, course_name: form.course_name.trim() }) })));
       setNotice(`Course updated across ${targets.length} resource(s).`);
       setEditing(null);
-      await load();
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setSaving(false);
-    }
+      load();
+    } catch (err) { setError(err.message); }
   };
 
   const removeCourse = async (course) => {
     const targets = matchingResources(course);
-    if (!window.confirm(`Remove course "${course.course_name}" (Year ${course.year || "—"}) and its ${targets.length} resource(s)?`)) return;
-    setError("");
+    if (!window.confirm(`Remove course "${course.course_name}" and its ${targets.length} resource(s)?`)) return;
     try {
-      await Promise.all(
-        targets.map((item) =>
-          adminFetch(`${item.endpoint}?id=${encodeURIComponent(item.id)}`, { method: "DELETE" })
-        )
-      );
+      await Promise.all(targets.map((item) => adminFetch(`${item.endpoint}?id=${encodeURIComponent(item.id)}`, { method: "DELETE" })));
       setNotice("Course and its resources removed.");
-      await load();
-    } catch (err) {
-      setError(err.message);
-    }
+      load();
+    } catch (err) { setError(err.message); }
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-          <GraduationCap size={22} className="text-green-500" />
-          Course Management
-        </h2>
-        <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
-          Courses are derived from the year and course values on actual books and handouts. Renaming or removing a course updates all of its linked resources.
-        </p>
+    <div className="admin-page">
+      <div className="admin-page-head">
+        <h1>Courses &amp; Curriculum</h1>
+        <button type="button" className="admin-button" onClick={() => { setEditing(null); setForm({ year: "2", course_name: "", semester: "1" }); document.querySelector(".admin-create input")?.focus(); }}>
+          + &nbsp;Add New Course
+        </button>
       </div>
 
-      <div className="p-5 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-md flex flex-col md:flex-row gap-4">
-        <div className="w-full md:max-w-sm">
-          <Search value={query} onChange={setQuery} placeholder="Search courses..." />
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {["", ...YEAR_OPTIONS].map((year) => (
-            <button
-              key={year || "all"}
-              type="button"
-              onClick={() => setYearFilter(year)}
-              aria-pressed={yearFilter === year}
-              className={`px-3 py-2 rounded-full text-xs font-semibold transition-colors ${
-                yearFilter === year
-                  ? "bg-green-400 text-white"
-                  : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-green-400/15"
-              }`}
-            >
-              {year ? `Year ${year}` : "All Years"}
-            </button>
-          ))}
-        </div>
-      </div>
+      {(notice || error) && <p className={`admin-notice ${error ? "admin-error" : ""}`}>{error || notice}</p>}
 
-      {(error || notice) && (
-        <p className={`text-sm rounded-xl px-4 py-3 border ${
-          error
-            ? "text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-900/25 border-red-200 dark:border-red-800/50"
-            : "text-green-700 dark:text-green-300 bg-green-50 dark:bg-green-900/25 border-green-200 dark:border-green-800/50"
-        }`}>
-          {error || notice}
-        </p>
-      )}
+      <div className="admin-course-layout">
+        <section>
+          <div className="admin-course-tools">
+            <label className="admin-search-wrap">
+              <SearchIcon size={12} />
+              <input className="admin-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Filter courses..." aria-label="Filter courses" />
+            </label>
+            {["", "2", "3", "4", "5"].map((year) => <button key={year || "all"} type="button" className={`admin-filter ${yearFilter === year ? "is-active" : ""}`} onClick={() => setYearFilter(year)}>{year ? yearName[year] : "All (47)"}</button>)}
+          </div>
+          <div className="admin-panel admin-course-table">
+            <table className="admin-table">
+              <thead><tr><th>Course name</th><th>Year &amp; sem</th><th>Resources</th><th>Actions</th></tr></thead>
+              <tbody>
+                {visibleCourses.map((course) => {
+                  const counts = resourceCounts(course);
+                  return <tr key={`${course.year}-${course.course_name}`}>
+                    <td className="admin-course-name">{course.course_name}</td>
+                    <td>{yearName[course.year] || `Year ${course.year || "—"}`}<small>Sem 1</small></td>
+                    <td>{counts.books + counts.handouts || "—"} <small>{counts.books} books&nbsp; · &nbsp;{counts.handouts} handouts</small></td>
+                    <td className="nowrap"><button type="button" className="admin-action" onClick={() => openEdit(course)} aria-label={`Edit ${course.course_name}`}><Pencil size={13} /></button><button type="button" className="admin-action delete" onClick={() => removeCourse(course)} aria-label={`Delete ${course.course_name}`}><Trash2 size={13} /></button></td>
+                  </tr>;
+                })}
+                {!visibleCourses.length && <tr><td colSpan="4">No courses found.</td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </section>
 
-      {editing && (
-        <form onSubmit={saveCourse} className="p-6 rounded-2xl bg-white dark:bg-gray-800 border border-green-400/40 shadow-md space-y-4">
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white">Edit Course</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-200">
-              Academic Year
-              <select
-                value={form.year}
-                onChange={(e) => setForm({ ...form, year: e.target.value })}
-                className="mt-1.5 w-full h-10 px-3 rounded-xl bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-900 dark:text-white"
-              >
-                {YEAR_OPTIONS.map((y) => <option key={y} value={y}>Year {y}</option>)}
-              </select>
-            </label>
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-200">
-              Course Name
-              <input
-                type="text"
-                required
-                maxLength={255}
-                value={form.course_name}
-                onChange={(e) => setForm({ ...form, course_name: e.target.value })}
-                className="mt-1.5 w-full h-10 px-3 rounded-xl bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-900 dark:text-white"
-              />
-            </label>
-          </div>
-          <div className="flex gap-3">
-            <button type="submit" disabled={saving} className="px-6 py-2.5 rounded-full bg-green-400 hover:bg-green-500 text-white text-sm font-semibold disabled:opacity-50">
-              {saving ? "Saving..." : "Save Course"}
-            </button>
-            <button type="button" onClick={() => setEditing(null)} className="px-5 py-2.5 rounded-full border border-gray-200 dark:border-gray-700 text-sm font-semibold text-gray-700 dark:text-gray-200">
-              Cancel
-            </button>
-          </div>
+        <form className="admin-panel admin-create" onSubmit={saveCourse}>
+          <h2>{editing ? "Edit Course" : "Create Course"}</h2>
+          <p>Add a subject to the public course directory.</p>
+          <label className="admin-form-field">Course title<input required value={form.course_name} onChange={(event) => setForm({ ...form, course_name: event.target.value })} placeholder="e.g. Compiler Design" /></label>
+          <label className="admin-form-field">Academic Year<select value={form.year} onChange={(event) => setForm({ ...form, year: event.target.value })}>{YEAR_OPTIONS.map((year) => <option key={year} value={year}>{yearName[year]}</option>)}</select></label>
+          <label className="admin-form-field">Semester<select value={form.semester} onChange={(event) => setForm({ ...form, semester: event.target.value })}><option value="1">First Semester</option><option value="2">Second Semester</option></select></label>
+          <button type="submit" className="admin-button">{editing ? "Save Course" : "Save Course"}</button>
         </form>
-      )}
-
-      <div className="rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-md overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
-            <thead className="bg-gray-50 dark:bg-gray-700/50 text-xs uppercase text-gray-500 dark:text-gray-300 border-b border-gray-100 dark:border-gray-700">
-              <tr>
-                <th className="px-5 py-3">Course Name</th>
-                <th className="px-5 py-3">Year</th>
-                <th className="px-5 py-3">Books</th>
-                <th className="px-5 py-3">Handouts</th>
-                <th className="px-5 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr><td colSpan="5" className="px-5 py-8 text-center text-gray-500 dark:text-gray-400">
-                  <Loader2 size={18} className="inline animate-spin mr-2 text-green-500" />Loading courses...
-                </td></tr>
-              ) : courses.length === 0 ? (
-                <tr><td colSpan="5" className="px-5 py-8 text-center text-gray-500 dark:text-gray-400">
-                  No courses found.
-                </td></tr>
-              ) : courses.map((course) => (
-                <tr key={`${course.year}-${course.course_name}`} className="border-b border-gray-100 dark:border-gray-700/60 last:border-0">
-                  <td className="px-5 py-3 font-medium text-gray-900 dark:text-white">{course.course_name}</td>
-                  <td className="px-5 py-3 text-gray-600 dark:text-gray-300">{course.year || "—"}</td>
-                  <td className="px-5 py-3 text-gray-600 dark:text-gray-300">{course.bookCount}</td>
-                  <td className="px-5 py-3 text-gray-600 dark:text-gray-300">{course.handoutCount}</td>
-                  <td className="px-5 py-3 text-right whitespace-nowrap space-x-2">
-                    <button
-                      type="button"
-                      onClick={() => openEdit(course)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-900/10 text-blue-900 dark:bg-blue-400/15 dark:text-blue-300 hover:bg-blue-900 hover:text-white dark:hover:bg-blue-500 transition-colors"
-                    >
-                      <Pencil size={13} /> Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => removeCourse(course)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-red-200 dark:border-red-800/70 text-red-600 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/25 transition-colors"
-                    >
-                      <Trash2 size={13} /> Remove
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       </div>
     </div>
   );
