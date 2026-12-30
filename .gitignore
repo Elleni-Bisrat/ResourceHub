@@ -6,7 +6,7 @@ frontend/node_modules/
 .pnp.js
 
 # local backend secrets
-backend/db_config.php
+
 
 # testing
 /coverage
